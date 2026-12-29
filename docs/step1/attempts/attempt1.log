@@ -1,0 +1,10 @@
+INFO:drake:Meshcat listening for connections at http://localhost:7000
+t=0.00s  z=  64.990 mm  tilt=  0.000 deg  Fz=   0.000 N  point=0 hydro=0
+t=0.02s  z=  62.940 mm  tilt=  0.000 deg  Fz=   0.000 N  point=0 hydro=0
+t=0.05s  z=  59.990 mm  tilt=  0.031 deg  Fz=   7.887 N  point=1 hydro=0
+t=0.10s  z=  59.992 mm  tilt=  0.061 deg  Fz=   9.557 N  point=1 hydro=0
+t=0.20s  z=  59.983 mm  tilt=  0.014 deg  Fz=   9.563 N  point=1 hydro=0
+t=0.50s  z=  59.980 mm  tilt=  0.001 deg  Fz=   9.904 N  point=1 hydro=0
+t=1.00s  z=  59.982 mm  tilt=  0.006 deg  Fz=   9.388 N  point=1 hydro=0
+t=2.00s  z=  59.982 mm  tilt=  0.006 deg  Fz=   9.382 N  point=1 hydro=0
+t=3.00s  z=  59.983 mm  tilt=  0.009 deg  Fz=   9.308 N  point=1 hydro=0

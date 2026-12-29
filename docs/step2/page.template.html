@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drake contact force plots</title>
+<meta name="claude:search" content="A beginner's lab notebook for step 2 of a Drake peg-in-hole project: contact force over time for a steel dowel pin landing on a plate. Two charts with hover values compare point and hydroelastic contact, with block diagrams, the mistakes found, the checks used and the code.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--red:light-dark(#c1121f,#e8505b);--blue:light-dark(#1566b0,#3b8fd6);--soft:light-dark(#eef3f8,#19202a);--line:light-dark(#c9d2dc,#38424f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1100px;margin-inline:auto!important}section>button,header>button{display:block;margin-inline:0!important}
+.soft{background:var(--soft)}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin-block:0 14px}h2{font-size:clamp(25px,3vw,33px);line-height:1.15;margin-block:0 12px}h3{font-size:20px;margin:0 0 8px}
+p,li{max-width:68ch}section>p,header>p{max-width:1100px;padding-right:max(0px,calc(100% - 68ch))}
+figure{margin:22px 0 0}figcaption{font-size:15px;margin-top:8px}svg{display:block;max-width:100%;height:auto;font-family:Literata,Georgia,serif}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.r{color:var(--red)}.b{color:var(--blue)}.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}button{font:600 15px Literata,serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:none;color:inherit;cursor:pointer;border-radius:4px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll,pre{overflow-x:auto}.wide svg{min-width:640px;width:100%}
+pre{background:var(--soft);padding:16px;font:14px/1.5 "JetBrains Mono",monospace;margin-block:12px}.soft pre{background:var(--bg)}code{font-family:"JetBrains Mono",monospace;font-size:.86em;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}
+.err{border-top:1.5px solid var(--ink);padding-block:22px}dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 16px;margin:0}dt{font-weight:600}dd{margin:0;max-width:70ch}
+a{color:var(--blue)}details{margin-block:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
+.key{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 0}.key i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:28px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative}.chart svg{width:100%;touch-action:pan-y}.tip{position:absolute;top:8px;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 10px;font-size:14px;line-height:1.4;white-space:nowrap;display:none}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px 0;text-align:right}td:first-child,th:first-child{text-align:left}img{max-width:100%}
+</style></head><body>
+<header><h1>Both models land alike, but only one goes quiet at once</h1>
+<p>Step 2 of the Drake peg-in-hole project. A 246 g steel pin drops 5 mm onto a plate. Hydroelastic contact settles on its weight, 2.415 N, within 0.1 seconds. Point contact wobbles for about 3 seconds and never fully stops.</p>
+<div class="key"><span><i style="background:var(--red)"></i>Point contact</span><span><i style="background:var(--blue)"></i>Hydroelastic contact</span><span><i style="border-top:2px dashed currentColor;height:0"></i>Peg's weight, 2.415 N</span></div>
+<div class="two"><figure><h3>Landing</h3><div class="chart" id="c1"></div><figcaption>One dot per 1 ms step. The spikes are almost equal, 79 and 80 N, and last about 2 steps.</figcaption></figure>
+<figure><h3>Resting</h3><div class="chart" id="c2"></div><figcaption>This scale is much finer than the landing one. Every red spike is the peg rocking onto another part of its rim.</figcaption></figure></div>
+<details><summary>Show the numbers</summary><table><thead><tr><th>Time after release</th><th>Point: lowest to highest</th><th>Hydroelastic: lowest to highest</th></tr></thead><tbody id="tb"></tbody></table><p style="font-size:15px">Force in newtons.</p></details></header>
+
+<section class="soft"><h2>How the force gets from Drake to a chart</h2>
+<figure class="scroll wide"><svg viewBox="0 0 860 170" role="img" aria-label="Simulator moves one step, contact results are read, forces are added up, a row is saved to CSV, then the CSV is plotted">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="40" width="130" height="60"/><rect x="190" y="40" width="140" height="60"/><rect x="380" y="40" width="130" height="60"/><rect x="560" y="40" width="120" height="60"/><rect x="730" y="40" width="120" height="60"/><path d="M140 70H186" marker-end="url(#a)"/><path d="M330 70H376" marker-end="url(#a)"/><path d="M510 70H556" marker-end="url(#a)"/><path d="M680 70H726" marker-end="url(#a)"/><path d="M620 100V140H75V104" marker-end="url(#a)" stroke-dasharray="6 4"/></g>
+<g font-size="14" fill="currentColor" text-anchor="middle"><text x="75" y="66" font-weight="600">AdvanceTo</text><text x="75" y="85">one 1 ms step</text><text x="260" y="66" font-weight="600">contact results</text><text x="260" y="85">from the plant</text><text x="445" y="66" font-weight="600">add up Fz</text><text x="445" y="85">all contacts</text><text x="620" y="66" font-weight="600">CSV row</text><text x="620" y="85">time, force</text><text x="790" y="66" font-weight="600">plot</text><text x="790" y="85">two charts</text><text x="348" y="160">repeat 5,000 times</text></g></svg></figure>
+<p>Logging and plotting are separate scripts. You can redraw the chart as often as you like without running the simulation again.</p>
+<h2 style="margin-top:44px">How we know the log is right</h2>
+<div class="pair"><figure><svg viewBox="20 40 370 190" role="img" aria-label="Forces on the peg: plate pushes up with F, gravity pulls down with m times g"><rect x="160" y="60" width="40" height="110" fill="var(--red)" opacity=".85"/><rect x="60" y="172" width="240" height="20" fill="var(--blue)" opacity=".85"/><g stroke="currentColor" stroke-width="2.5" fill="none"><path d="M230 165V85" marker-end="url(#a)"/><path d="M130 85V150" marker-end="url(#a)"/></g><g font-size="15" fill="currentColor"><text x="242" y="125">F, plate pushes up</text><text x="120" y="112" text-anchor="end">m × g</text><text x="120" y="130" text-anchor="end">gravity</text><text x="180" y="215" text-anchor="middle">F − m × g = m × acceleration</text></g></svg></figure>
+<dl style="align-content:start"><dt>Newton</dt><dd>At each step, the logged force must equal mass × (acceleration + g), using the speed Drake reports. The worst error in 5,000 steps was 0.00002 N.</dd><dt>Weight</dt><dd>The average resting force must equal the weight. Both models give 2.4152 N.</dd><dt>Impulse</dt><dd>Force added up over the landing must equal the change in motion plus the weight. Both match to 4 decimals.</dd></dl></div></section>
+
+<section><h2>What went wrong, and how it was solved</h2>
+<div class="err"><h3>The first chart hid the answer</h3><dl><dt>Saw</dt><dd>One chart for everything. The landing spike is over 30 times the resting force, so the interesting part was squashed flat.</dd><dt>Fix</dt><dd>Two charts with their own scales, one for landing and one for resting.</dd></dl><figure><img alt="First attempt: one chart where an 80 newton spike squashes everything else" src="@@IMG@@"><figcaption>The first attempt, in the plotting library's default colours.</figcaption></figure></div>
+<div class="err"><h3>Step 1 said the wobble never settles</h3><dl><dt>Saw</dt><dd>Even the bad chart showed the wobble shrinking.</dd><dt>Tested</dt><dd>Ran 20 seconds instead of 2. The swing falls from 3.8 N to about 0.05 N by 3 to 5 seconds, then stays around there.</dd><dt>Cause</dt><dd>Step 1 looked only at the second between 1 s and 2 s.</dd><dt>Lesson</dt><dd>Look at the whole curve before you describe it with one number.</dd></dl></div>
+<div class="err"><h3>The same run suddenly took far longer</h3><dl><dt>Saw</dt><dd>A run that took 2 seconds now took more than 20 for the same simulated time, and hit the time limit.</dd><dt>Tested</dt><dd>Timed it on different processor cores, then checked their speed.</dd><dt>Cause</dt><dd>The laptop's processor was locked at 800 MHz instead of up to 5,300. The code hadn't changed.</dd><dt>Lesson</dt><dd>Compare speeds only when both runs happen under the same conditions.</dd></dl></div></section>
+
+<section class="soft"><h2>Run it yourself</h2><pre><code>cd drake-simulation
+./run.sh python src/step2_force_log.py     # simulate and save
+./run.sh python src/step2_plot.py          # draw the picture</code></pre><p>The picture is saved as <code>docs/step2/force_comparison.png</code>, ready for the README.</p>
+<details><summary>step2_force_log.py</summary><button data-c="k1">Copy</button><pre><code id="k1">@@LOG@@</code></pre></details><details><summary>step2_plot.py</summary><button data-c="k2">Copy</button><pre><code id="k2">@@PLOT@@</code></pre></details></section>
+
+<section><h2>Can you explain it?</h2><p>Answer aloud before opening each one.</p>
+<details><summary>The average force is the same for both models. Why isn't that enough?</summary><p>An average hides movement. Point contact swings between 1.9 and 5.7 N early on and still averages close to the weight.</p></details>
+<details><summary>Why is the landing spike so similar in both models?</summary><p>Both must stop the same moving mass, and both do most of it within a step or two. The height of the spike depends mainly on the time step, so don't read it as a real impact force.</p></details>
+<details><summary>What does this mean for the peg-in-hole test?</summary><p>If the peg lands and then moves within the first 3 seconds, point contact adds force spikes of its own. We must not mistake them for jamming in the hole.</p></details>
+<h2 style="margin-top:40px">Sources</h2><ul><li><a href="../step1/index.html">Step 1: the peg on the plate</a></li><li><a href="https://drake.mit.edu/doxygen_cxx/classdrake_1_1multibody_1_1_multibody_plant.html">Drake's MultibodyPlant page</a>, which covers the contact results output</li><li><a href="https://drake.mit.edu/tutorials/hydroelastic_contact_basics.html">Hydroelastic contact basics</a></li></ul><p>Measured with Drake 1.60.0 on 29 December 2026, 1 ms time step. Next is step 3: a spring-damper that pushes the peg.</p></section>
+<script>{
+const P=@@P@@,H=@@H@@,W=2.4152,$=i=>document.getElementById(i); // force in N, one value per 1 ms step, first value at 1 ms
+const rng=(d,a,b)=>{const q=d.slice(a-1,b);return Math.min(...q).toFixed(3)+' to '+Math.max(...q).toFixed(3)};
+$('tb').innerHTML=[['0.1 to 0.5 s',101,500],['0.5 to 1 s',501,1000],['1 to 2 s',1001,2000],['2 to 3 s',2001,3000],['3 to 5 s',3001,5000]].map(([n,a,b])=>`<tr><td>${n}</td><td>${rng(P,a,b)}</td><td>${rng(H,a,b)}</td></tr>`).join('');
+function chart(id,o){const box=$(id);box.innerHTML=`<svg role="img" tabindex="0" aria-label="${o.label}"></svg><div class="tip"></div>`;const s=box.firstChild,tip=box.lastChild;let w=0,k=null;
+const X=t=>42+(t-o.x0)*(w-54)/(o.x1-o.x0),Y=f=>14+(o.y1-f)*220/(o.y1-o.y0);
+const line=(d,c,sw)=>{let q='';for(let t=o.x0;t<=o.x1;t++)q+=X(t).toFixed(1)+','+Y(d[t-1]).toFixed(1)+' ';return `<polyline points="${q}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`};
+const dots=(d,c)=>{let q='';for(let t=o.x0;t<=o.x1;t++)q+=`<circle cx="${X(t)}" cy="${Y(d[t-1])}" r="4" fill="${c}" stroke="var(--bg)" stroke-width="1.5"/>`;return q};
+function draw(){w=box.clientWidth;if(!w)return;s.setAttribute('viewBox',`0 0 ${w} 262`);s.setAttribute('height',262);
+s.innerHTML=o.yt.map(f=>`<line x1="42" x2="${w-12}" y1="${Y(f)}" y2="${Y(f)}" stroke="var(--line)"/><text x="35" y="${Y(f)+5}" text-anchor="end" font-size="13" fill="currentColor">${f}</text>`).join('')+o.xt.map(t=>`<text x="${X(t)}" y="256" text-anchor="${t===o.x1?'end':'middle'}" font-size="13" fill="currentColor">${o.fmt(t)}</text>`).join('')+`<text x="46" y="11" font-size="13" fill="currentColor">newtons</text><line x1="42" x2="${w-12}" y1="${Y(W)}" y2="${Y(W)}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4" opacity=".7"/>`+line(P,'var(--red)',o.sw)+line(H,'var(--blue)',2)+(o.dots?dots(P,'var(--red)')+dots(H,'var(--blue)'):'')+'<line class="x" y1="14" y2="234" stroke="currentColor" visibility="hidden"/>';show()}
+function show(){const l=s.querySelector('.x');if(k===null){tip.style.display='none';l&&l.setAttribute('visibility','hidden');return}l.setAttribute('x1',X(k));l.setAttribute('x2',X(k));l.setAttribute('visibility','visible');tip.innerHTML=`<b>${k} ms</b><br><span class="r">●</span> Point ${P[k-1].toFixed(3)} N<br><span class="b">●</span> Hydroelastic ${H[k-1].toFixed(3)} N<br>Weight 2.415 N`;tip.style.display='block';const x=X(k),tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(w-tw,x+12+tw>w?x-tw-12:x+12))+'px'}
+s.onpointermove=s.onpointerdown=e=>{const b=s.getBoundingClientRect();k=Math.max(o.x0,Math.min(o.x1,Math.round(o.x0+(e.clientX-b.left-42)*(o.x1-o.x0)/(w-54))));show()};s.onpointerleave=s.onblur=()=>{k=null;show()};
+s.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();k=Math.max(o.x0,Math.min(o.x1,(k??o.x0)+d*o.step));show()};const ro=new ResizeObserver(draw);ro.observe(box);draw()}
+chart('c1',{x0:28,x1:60,y0:0,y1:85,yt:[0,20,40,60,80],xt:[30,40,50,60],fmt:t=>t+' ms',sw:2,dots:1,step:1,label:'Landing force from 28 to 60 ms: both models peak near 80 newtons at 33 ms and return to about 2.4 newtons'});
+chart('c2',{x0:100,x1:5000,y0:1.5,y1:6,yt:[2,3,4,5,6],xt:[1000,2000,3000,4000,5000],fmt:t=>t/1000+' s',sw:1.2,step:20,label:'Resting force from 0.1 to 5 seconds: point contact swings between 1.9 and 5.7 newtons and dies down by 3 seconds, hydroelastic stays at 2.415'});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText($(b.dataset.c).textContent).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy'));
+}</script></body></html>

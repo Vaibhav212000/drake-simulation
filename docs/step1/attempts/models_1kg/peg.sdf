@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<sdf version="1.7" xmlns:drake="drake.mit.edu">
+  <model name="peg">
+    <link name="peg_link">
+      <!-- solid cylinder, 1 kg, radius 10 mm, length 100 mm
+           ixx = iyy = m(3r^2 + L^2)/12,  izz = m r^2 / 2 -->
+      <inertial>
+        <mass>1.0</mass>
+        <inertia>
+          <ixx>0.000858333</ixx><iyy>0.000858333</iyy><izz>0.00005</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.01</radius><length>0.1</length></cylinder></geometry>
+        <drake:proximity_properties>
+          <!-- soft side of the contact pair -->
+          <drake:compliant_hydroelastic/>
+          <drake:hydroelastic_modulus>1e7</drake:hydroelastic_modulus>
+          <drake:mesh_resolution_hint>0.005</drake:mesh_resolution_hint>
+          <drake:hydroelastic_margin>1e-4</drake:hydroelastic_margin>
+        </drake:proximity_properties>
+      </collision>
+      <visual name="visual">
+        <geometry><cylinder><radius>0.01</radius><length>0.1</length></cylinder></geometry>
+        <material><diffuse>0.85 0.45 0.15 1.0</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>
