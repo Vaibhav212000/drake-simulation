@@ -2,7 +2,7 @@
 
 Will a pin still go into its hole if the robot is a little off? This project builds up to that question step by step in [Drake](https://drake.mit.edu), starting with the basics: can we trust the contact force in the simulation?
 
-**Status:** steps 1 and 2 are here. The hole comes in later steps.
+**Status:** steps 1 to 3 are here. The hole comes in step 4.
 
 ![Where the pin touches the plate: hydroelastic contact over the whole face, point contact at one spot](docs/step2/contact_compare.png)
 
@@ -29,6 +29,22 @@ The pin falls 5 mm onto the plate, once with each model.
 
 The landing peak depends on the time step, so it is not a real impact force. Three checks run on the log: the average force equals the weight, every step obeys Newton's second law, and the landing impulse matches the change in motion.
 
+## Step 3: a soft hand pushes the pin
+
+A robot doesn't drop a part, it holds it and pushes. Here the "hand" is a spring and a damper (impedance control): it moves down slowly, and the spring pushes the pin onto the plate with 5 N. If the pin gets stuck later, the force grows gently instead of jumping.
+
+The plate should feel the weight plus the push: 2.415 + 5 = **7.415 N**.
+
+![Force on the plate while the hand lowers the pin and pushes](docs/step3/hand_force.png)
+
+| | Point contact | Hydroelastic |
+|---|---|---|
+| Average force while pushing | 7.385 N | 7.415 N |
+| Swing | 0.31 N | 0.00 N |
+| Pin sinks into the plate | 0.015 mm | less than 0.001 mm |
+
+Hydroelastic contact gives the expected force and stays quiet, so the next steps use it. The spike at first touch lasts one time step and is not a real force.
+
 ## Run it
 
 You need Linux and Docker.
@@ -42,19 +58,22 @@ docker build -t drake-peg .
 ./run.sh python src/step2_force_log.py                  # simulate and check
 ./run.sh python src/step2_plot.py                       # draw the chart
 ./run.sh python src/step2_show_contact.py --hold        # see the contact area
+./run.sh python src/insert.py plate                     # the hand pushes the pin
+./run.sh python src/insert.py plate --contact point     # the same with point contact
+./run.sh python src/step3_plot.py                       # draw the chart
 ```
 
-Step 1 uses hydroelastic contact. Add `--contact point` to compare. That run reports a failed check on purpose, because the force does not stay steady.
+Steps 1 and 3 use hydroelastic contact unless you add `--contact point`. Those point contact runs report a failed check on purpose, because the force does not stay steady.
 
 ## What is in here
 
-- `src/`: the simulations. `make_parts.py` calculates the pin's mass and shape from its real dimensions.
+- `src/`: the simulations. `make_parts.py` calculates the pin's mass and shape from its real dimensions, and `hand.py` is the spring and damper.
 - `models/`: the generated pin and plate
-- `docs/step1`, `docs/step2`: a notebook page for each step, with diagrams and every mistake we made. Download and open `index.html` in a browser.
+- `docs/step1`, `docs/step2`, `docs/step3`: a notebook page for each step, with diagrams and every mistake we made. Download and open `index.html` in a browser.
 - `docs/*/attempts`: the failed attempts, kept on purpose
 
 ## Limits
 
-Simulation only. Nothing here has been compared with a real robot. Friction (0.6 static, 0.42 sliding) is a typical value for dry steel, not a measurement.
+Simulation only. Nothing here has been compared with a real robot. Friction (0.6 static, 0.42 sliding) is a typical value for dry steel, not a measurement. The hand is an ideal spring and damper, not a robot arm.
 
 Built with the help of an AI assistant (Claude Code).

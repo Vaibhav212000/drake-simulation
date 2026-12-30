@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A soft hand pushes the pin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--red:light-dark(#c1121f,#e8505b);--blue:light-dark(#1566b0,#3b8fd6);--soft:light-dark(#eef3f8,#19202a);--line:light-dark(#c9d2dc,#38424f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1100px;margin-inline:auto!important}section>button,header>button{display:block;margin-inline:0!important}
+.soft{background:var(--soft)}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin-block:0 14px}h2{font-size:clamp(25px,3vw,33px);line-height:1.15;margin-block:0 12px}h3{font-size:20px;margin:0 0 8px}
+p,li{max-width:68ch}section>p,header>p{max-width:1100px;padding-right:max(0px,calc(100% - 68ch))}
+figure{margin:22px 0 0}figcaption{font-size:15px;margin-top:8px}svg{display:block;max-width:100%;height:auto;font-family:Literata,Georgia,serif}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.r{color:var(--red)}.b{color:var(--blue)}.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}button{font:600 15px Literata,serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:none;color:inherit;cursor:pointer;border-radius:4px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll,pre{overflow-x:auto}.wide svg{min-width:640px;width:100%}
+pre{background:var(--soft);padding:16px;font:14px/1.5 "JetBrains Mono",monospace;margin-block:12px}.soft pre{background:var(--bg)}code{font-family:"JetBrains Mono",monospace;font-size:.86em;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}
+.err{border-top:1.5px solid var(--ink);padding-block:22px}dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 16px;margin:0}dt{font-weight:600}dd{margin:0;max-width:70ch}
+a{color:var(--blue)}details{margin-block:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
+.key{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 0}.key i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:28px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative}.chart svg{width:100%;touch-action:pan-y}.tip{position:absolute;top:8px;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 10px;font-size:14px;line-height:1.4;white-space:nowrap;display:none}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px 0;text-align:right}td:first-child,th:first-child{text-align:left}img{max-width:100%}
+</style></head><body>
+<header><h1>A soft hand pushes the pin, and the plate feels the right force</h1>
+<p>Step 3 of the Drake peg-in-hole project. A real robot doesn't drop a part, it holds it and pushes. So the 246 g steel pin now hangs on a spring and a damper. The hand moves down and pushes with 5 N. The plate should feel the weight plus the push: 2.415 + 5 = 7.415 N. The simulation gives <b>7.415 N</b>.</p>
+<figure><img alt="Force on the plate over time. It climbs to 7.415 newtons and stays there. Point contact wobbles between 7.25 and 7.56 newtons." src="@@IMG@@"><figcaption>The spike at first touch lasts one time step, so don't read it as a real force.</figcaption></figure></header>
+
+<section class="soft"><h2>What the hand is</h2><div class="pair"><figure><svg viewBox="0 0 360 250" role="img" aria-label="A hand moves down and pushes the peg through a spring and a damper"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M120 24H240"/><path d="M150 24V38L138 44 162 54 138 64 162 74 138 84 150 90V104"/><path d="M210 24V58M196 58H224M194 50V80H226V50M210 80V104"/><path d="M130 104H230"/><path d="M325 24V84" marker-end="url(#a)"/></g><rect x="155" y="104" width="50" height="106" fill="var(--red)" opacity=".85"/><rect x="50" y="210" width="260" height="18" fill="var(--blue)" opacity=".7"/><g font-size="15" fill="currentColor"><text x="112" y="29" text-anchor="end">hand</text><text x="128" y="68" text-anchor="end">spring</text><text x="232" y="70">damper</text><text x="310" y="108" text-anchor="middle">moves down</text><text x="216" y="165">peg</text></g></svg></figure>
+<dl style="align-content:start"><dt>Spring</dt><dd>The further the hand gets ahead of the pin, the harder it pushes: 2 N for each mm. For 5 N, the hand aims 2.5 mm below the plate's surface.</dd><dt>Damper</dt><dd>It resists speed, so the pin doesn't bounce.</dd><dt>Why soft?</dt><dd>If the pin gets stuck, a stiff hand makes the force jump. With a spring it grows slowly, so there is time to stop. Robot engineers call this impedance control.</dd></dl></div>
+<h3 style="margin-top:36px">How the blocks connect</h3><figure class="scroll wide"><svg viewBox="0 0 760 150" role="img" aria-label="The plant sends position and speed to the hand, the hand sends a force back, and the plant exchanges shapes and contacts with the scene graph"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="20" y="40" width="150" height="66"/><rect x="310" y="40" width="150" height="66"/><rect x="590" y="40" width="150" height="66"/><path d="M310 58H174" marker-end="url(#a)"/><path d="M170 90H306" marker-end="url(#a)"/><path d="M460 58H586" marker-end="url(#a)"/><path d="M590 90H464" marker-end="url(#a)"/></g><g font-size="14" fill="currentColor" text-anchor="middle"><text x="95" y="69" font-weight="600">Hand</text><text x="95" y="89">our own block</text><text x="385" y="69" font-weight="600">Plant</text><text x="385" y="89">physics</text><text x="665" y="69" font-weight="600">SceneGraph</text><text x="665" y="89">shapes</text><text x="240" y="48">position, speed</text><text x="240" y="110">force</text><text x="525" y="48">poses</text><text x="525" y="110">contacts</text></g></svg></figure>
+<p>The hand is our own block. At every step it reads the pin's position and speed, and sends back a force.</p></section>
+
+<section><h2>What did not match at first sight</h2>
+<div class="err"><h3>With softer steel, the plate felt slightly too little</h3><dl><dt>Saw</dt><dd>7.387 N instead of 7.415 N with the contact stiffness (modulus) from step 1, 10<sup>8</sup> Pa.</dd><dt>Cause</dt><dd>The pin sinks 0.014 mm into the plate. That shortens the way to the hand's target, and 0.014 mm × 2 N/mm is the missing 0.03 N.</dd><dt>Fix</dt><dd>A modulus of 10<sup>11</sup> Pa, much closer to real steel (about 2 × 10<sup>11</sup>). The pin no longer sinks measurably.</dd></dl></div>
+<div class="err"><h3>Point contact never comes to rest here</h3><dl><dt>Saw</dt><dd>The force keeps swinging between 7.25 and 7.56 N, so the check "does not wobble" fails.</dd><dt>Cause</dt><dd>As in steps 1 and 2, point contact holds the flat face at single points on its rim, so the pin rocks.</dd><dt>Decision</dt><dd>Use hydroelastic contact from here on. In the hole, we need a force curve that is quiet when nothing is wrong.</dd></dl></div></section>
+
+<section class="soft"><h2>Run it yourself</h2><pre><code>cd drake-simulation
+./run.sh python src/insert.py plate                    # hydroelastic, all checks pass
+./run.sh python src/insert.py plate --contact point    # one check fails on purpose
+./run.sh python src/step3_plot.py                      # draw the chart</code></pre>
+<p>Add <code>--hold</code> to the first command to watch it in 3D at http://localhost:7000. Add <code>--modulus 1e8</code> to see the softer steel.</p>
+<details><summary>hand.py</summary><button data-c="k1">Copy</button><pre><code id="k1">@@HAND@@</code></pre></details></section>
+
+<section><h2>Can you explain it?</h2><p>Answer aloud before opening each one.</p>
+<details><summary>Why does the hand aim below the plate's surface?</summary><p>A spring pushes only when it is stretched or squeezed. The plate stops the pin, the hand goes on for 2.5 mm, and that difference makes the 5 N.</p></details>
+<details><summary>The hand pushes with 5 N. Why does the plate feel 7.4 N?</summary><p>The plate also carries the pin's weight, 2.4 N.</p></details>
+<details><summary>What would happen with a spring 10 times stiffer?</summary><p>The same 2.5 mm would push with 50 N instead of 5 N. A small position error would become a large force.</p></details>
+<h2 style="margin-top:40px">What is still simplified</h2><p>The hand is an ideal spring and damper, not a robot arm. Its stiffness is our choice. Nothing here has been compared with a real robot.</p>
+<h2 style="margin-top:40px">Sources</h2><ul><li><a href="../step1/index.html">Step 1: the pin on the plate</a> and <a href="../step2/index.html">step 2: force over time</a></li><li><a href="https://drake.mit.edu/doxygen_cxx/classdrake_1_1multibody_1_1_multibody_plant.html">Drake's MultibodyPlant page</a>, which covers the applied force input the hand uses</li><li><a href="https://drake.mit.edu/doxygen_cxx/classdrake_1_1systems_1_1_leaf_system.html">Drake's LeafSystem page</a>: how to make your own block</li></ul><p>Measured with Drake 1.60.0, 0.5 ms time step. Next is step 4: the hole.</p></section>
+<script>document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy'))</script></body></html>
