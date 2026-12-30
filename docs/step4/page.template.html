@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Into the hole</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--red:light-dark(#c1121f,#e8505b);--blue:light-dark(#1566b0,#3b8fd6);--soft:light-dark(#eef3f8,#19202a);--line:light-dark(#c9d2dc,#38424f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1100px;margin-inline:auto!important}section>button,header>button{display:block;margin-inline:0!important}
+.soft{background:var(--soft)}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin-block:0 14px}h2{font-size:clamp(25px,3vw,33px);line-height:1.15;margin-block:0 12px}h3{font-size:20px;margin:0 0 8px}
+p,li{max-width:68ch}section>p,header>p{max-width:1100px;padding-right:max(0px,calc(100% - 68ch))}
+figure{margin:22px 0 0}figcaption{font-size:15px;margin-top:8px}svg{display:block;max-width:100%;height:auto;font-family:Literata,Georgia,serif}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.r{color:var(--red)}.b{color:var(--blue)}.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}button{font:600 15px Literata,serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:none;color:inherit;cursor:pointer;border-radius:4px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll,pre{overflow-x:auto}.wide svg{min-width:640px;width:100%}
+pre{background:var(--soft);padding:16px;font:14px/1.5 "JetBrains Mono",monospace;margin-block:12px}.soft pre{background:var(--bg)}code{font-family:"JetBrains Mono",monospace;font-size:.86em;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}
+.err{border-top:1.5px solid var(--ink);padding-block:22px}dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 16px;margin:0}dt{font-weight:600}dd{margin:0;max-width:70ch}
+a{color:var(--blue)}details{margin-block:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
+.key{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 0}.key i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:28px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative}.chart svg{width:100%;touch-action:pan-y}.tip{position:absolute;top:8px;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 10px;font-size:14px;line-height:1.4;white-space:nowrap;display:none}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px 0;text-align:right}td:first-child,th:first-child{text-align:left}img{max-width:100%}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}.fig{background:#fff;border-radius:6px;padding:10px;margin:18px 0}.fig img{display:block;width:100%}
+</style></head><body>
+<header><h1>The pin goes in at 1 mm off, and gets stuck at 2 mm</h1>
+<p>Step 4 of the Drake peg-in-hole project. The soft hand from step 3 now pushes the pin into a hole. If the hand is 1 mm off, the slanted edge of the pin guides it in. At 2 mm off, the pin sits on the edge, and the force climbs to 57 N instead of 7.4 N.</p>
+<div class="fig"><img alt="Final position and force for centred, 1 mm off and 2 mm off" src="@@IMG@@"></div>
+<p>The thin spikes are the moment the pin hits something. Their height depends on the simulation settings, so don't read them as real forces.</p></header>
+
+<section class="soft"><h2>Why 1 mm works and 2 mm doesn't</h2><div class="pics">
+<figure><svg viewBox="0 0 220 236" role="img" aria-label="Centred pin at the bottom of the hole"><g fill="var(--blue)" opacity=".55"><path d="M10 120H78V210H10zM142 120H210V210H142zM10 210H210V226H10z"/></g><g transform="translate(110 209)"><path d="M-24 0H24L30 -16V-100H-30V-16z" fill="var(--red)" opacity=".85"/></g></svg><figcaption><b>Centred.</b> Nothing touches on the way down.</figcaption></figure>
+<figure><svg viewBox="0 0 220 236" role="img" aria-label="Pin off-centre, its slanted edge on the corner of the hole"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs><g fill="var(--blue)" opacity=".55"><path d="M10 120H78V210H10zM142 120H210V210H142zM10 210H210V226H10z"/></g><g transform="translate(118 132)"><path d="M-24 0H24L30 -16V-100H-30V-16z" fill="var(--red)" opacity=".85"/></g><path d="M150 66H112" stroke="currentColor" stroke-width="2.5" marker-end="url(#a)"/></svg><figcaption><b>1 mm off.</b> The slanted edge (chamfer) touches the corner, and the push slides the pin sideways into the hole.</figcaption></figure>
+<figure><svg viewBox="0 0 220 236" role="img" aria-label="Pin further off-centre, its flat tip on the edge"><g fill="var(--blue)" opacity=".55"><path d="M10 120H78V210H10zM142 120H210V210H142zM10 210H210V226H10z"/></g><g transform="translate(130 120)"><path d="M-24 0H24L30 -16V-100H-30V-16z" fill="var(--red)" opacity=".85"/></g></svg><figcaption><b>2 mm off.</b> The flat tip sits on the edge. Pushing harder doesn't help.</figcaption></figure>
+</div><p style="font-size:15px">Not to scale: the real gap and chamfer are much smaller.</p>
+<p>The chamfer is 0.94 mm wide and the gap is 0.25 mm. Together that is <b>1.19 mm</b>, roughly how far off the pin may be. 1 mm is less than that, and 2 mm is more.</p>
+<h3 style="margin-top:36px">What the force tells a robot</h3>
+<dl><dt>0, then 7.4 N</dt><dd>The pin went straight in. 7.4 N is its weight plus the 5 N push.</dd><dt>Small bump early</dt><dd>It was off-centre, but the chamfer corrected it.</dd><dt>Keeps climbing early</dt><dd>It's stuck on the edge. The robot should stop and move sideways.</dd></dl></section>
+
+<section><h2>How it is built</h2><figure class="scroll wide"><svg viewBox="0 0 860 120" role="img" aria-label="The hand pushes the peg, the plant calculates contact with the walls and floor, forces are logged and plotted"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="24" width="150" height="62"/><rect x="235" y="24" width="150" height="62"/><rect x="460" y="24" width="160" height="62"/><rect x="695" y="24" width="150" height="62"/><path d="M160 46H231" marker-end="url(#a)"/><path d="M235 68H164" marker-end="url(#a)"/><path d="M385 46H456" marker-end="url(#a)"/><path d="M460 68H389" marker-end="url(#a)"/><path d="M620 55H691" marker-end="url(#a)"/></g>
+<g font-size="14" fill="currentColor" text-anchor="middle"><text x="85" y="51" font-weight="600">Hand</text><text x="85" y="70">same as step 3</text><text x="310" y="51" font-weight="600">Pin</text><text x="310" y="70">20 mm steel</text><text x="540" y="51" font-weight="600">Hole</text><text x="540" y="70">2 walls and a floor</text><text x="770" y="51" font-weight="600">Log</text><text x="770" y="70">position, force</text><text x="198" y="38">force</text><text x="198" y="86">position</text><text x="421" y="38">push</text><text x="421" y="86">contact</text></g></svg></figure>
+<p>The hole is a slot made of three steel blocks, 25 mm deep. It guides the pin left and right, but not front to back. A simple shape first, so that mistakes are easy to find.</p></section>
+
+<section class="soft"><h2>What went wrong, and how it was solved</h2>
+<div class="err"><h3>The small bump is too high</h3><dl><dt>Saw</dt><dd>1.55 N while the chamfer slides over the corner at 1 mm off.</dd><dt>Found later</dt><dd>When we compared it with theory, theory gave only about 0.56 N.</dd><dt>Cause</dt><dd>Drake's default contact damping adds force while parts slide past each other. A slow hand without that damping gave 0.58 N.</dd><dt>Decision</dt><dd>The pictures here keep the default setting. The bump shows <i>that</i> the chamfer touches, but don't trust its height. The 7.4 N at rest is not affected.</dd></dl></div>
+<div class="err"><h3>Point contact still wobbles</h3><dl><dt>Saw</dt><dd>With point contact, the centred pin also reaches the bottom, but the force keeps swinging by 0.15 N.</dd><dt>Decision</dt><dd>Keep hydroelastic contact, as in step 3.</dd></dl></div></section>
+
+<section><h2>Run it yourself</h2><pre><code>cd drake-simulation
+./run.sh python src/insert.py hole               # centred, goes in
+./run.sh python src/insert.py hole --offset 1    # 1 mm off, slides in
+./run.sh python src/insert.py hole --offset 2    # stuck: two checks fail on purpose
+./run.sh python src/step4_plot.py                # draw the picture</code></pre>
+<p>Add <code>--hold</code> to watch it in 3D at http://localhost:7000.</p>
+<details><summary>insert.py</summary><button data-c="k1">Copy</button><pre><code id="k1">@@INSERT@@</code></pre></details></section>
+
+<section class="soft"><h2>Can you explain it?</h2><p>Answer aloud before opening each one.</p>
+<details><summary>Why does the force climb to 57 N when the pin is stuck?</summary><p>The hand keeps moving down while the pin stays on the edge. At the end the hand is 27.4 mm ahead. The spring pushes 2 N for each mm, so about 55 N, plus the pin's weight of 2.4 N.</p></details>
+<details><summary>What would you change so that 2 mm also works?</summary><p>A wider chamfer on the pin or on the hole, or a robot that places the pin more exactly, or one that searches for the hole.</p></details>
+<details><summary>Why is a soft hand important here?</summary><p>The pin must be able to move sideways to slide into the hole. A stiff hand would hold it in the wrong place.</p></details>
+<h2 style="margin-top:40px">What is still simplified</h2><p>The hole is a slot, not round. The gap of 0.25 mm is our choice and a loose fit. Nothing here has been compared with a real robot.</p>
+<h2 style="margin-top:40px">Sources</h2><ul><li>Earlier steps: <a href="../step1/index.html">step 1</a>, <a href="../step2/index.html">step 2</a>, <a href="../step3/index.html">step 3</a></li><li><a href="https://drake.mit.edu/doxygen_cxx/group__hydroelastic__user__guide.html">Drake's hydroelastic user guide</a></li><li><a href="https://arxiv.org/abs/2312.03908">Irrotational Contact Fields</a>: describes a related sliding error that grows with contact damping</li></ul><p>Measured with Drake 1.60.0, 0.5 ms time step.</p></section>
+<script>document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy'))</script></body></html>
