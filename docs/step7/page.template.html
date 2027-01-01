@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What matters most</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--red:light-dark(#c1121f,#e8505b);--blue:light-dark(#1566b0,#3b8fd6);--soft:light-dark(#eef3f8,#19202a);--line:light-dark(#c9d2dc,#38424f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1100px;margin-inline:auto!important}section>button,header>button{display:block;margin-inline:0!important}
+.soft{background:var(--soft)}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin-block:0 14px}h2{font-size:clamp(25px,3vw,33px);line-height:1.15;margin-block:0 12px}h3{font-size:20px;margin:0 0 8px}
+p,li{max-width:68ch}section>p,header>p{max-width:1100px;padding-right:max(0px,calc(100% - 68ch))}
+figure{margin:22px 0 0}figcaption{font-size:15px;margin-top:8px}svg{display:block;max-width:100%;height:auto;font-family:Literata,Georgia,serif}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.r{color:var(--red)}.b{color:var(--blue)}.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}button{font:600 15px Literata,serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:none;color:inherit;cursor:pointer;border-radius:4px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll,pre{overflow-x:auto}.wide svg{min-width:640px;width:100%}
+pre{background:var(--soft);padding:16px;font:14px/1.5 "JetBrains Mono",monospace;margin-block:12px}.soft pre{background:var(--bg)}code{font-family:"JetBrains Mono",monospace;font-size:.86em;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}
+.err{border-top:1.5px solid var(--ink);padding-block:22px}dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 16px;margin:0}dt{font-weight:600}dd{margin:0;max-width:70ch}
+a{color:var(--blue)}details{margin-block:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
+.key{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 0}.key i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:28px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative}.chart svg{width:100%;touch-action:pan-y}.tip{position:absolute;top:8px;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 10px;font-size:14px;line-height:1.4;white-space:nowrap;display:none}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px 0;text-align:right}td:first-child,th:first-child{text-align:left}img{max-width:100%}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}.fig{background:#fff;border-radius:6px;padding:10px;margin:18px 0}.fig img{display:block;width:100%}
+</style></head><body>
+<header><h1>A tighter hole makes tilt the main problem</h1>
+<p>Step 7 of the Drake peg-in-hole project. We change one setting at a time and search again for the most offset and the most tilt that still go in. With a gap of 0.02 mm instead of 0.25 mm, the pin can take only @@TG@@° of tilt instead of @@TN@@°.</p>
+<div class="fig"><img alt="Bars for each setting. Tilt limit falls strongly with a smaller gap and rises with less friction. Offset limit changes little." src="@@IMG@@"></div>
+<p>Normal means a 0.25 mm gap, friction 0.6 and a 0.5 ms time step. The dashed line is the normal result. Each search stops within about 0.05° and 0.02 mm.</p></header>
+
+<section class="soft"><h2>What we learn</h2>
+<dl><dt>Gap</dt><dd><b>Matters most, for tilt.</b> A tilted pin needs extra width, and a tight hole has none to give. The offset limit changes much less, because the chamfer sets most of it.</dd>
+<dt>Friction</dt><dd>Less friction helps with tilt, because the walls hold the pin back less. It changes the offset limit only a little.</dd>
+<dt>Time step</dt><dd>Makes almost no difference. That is good: the result does not come from a simulation setting.</dd></dl>
+<h3 style="margin-top:36px">Why this matters for real parts</h3><p>Real parts are tighter still. An H7 hole for a 20 mm pin measures 20.000 to 20.021 mm, and our pin is at least 20.008 mm. So at most 0.0065 mm is free on each side, far less than the smallest gap tested here. That helps explain why assembly robots use soft wrists or force sensing.</p></section>
+
+<section><h2>How it is built</h2><figure class="scroll wide"><svg viewBox="0 0 860 120" role="img" aria-label="Change one setting, try a value, halve the range, repeat, then plot"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="40" width="160" height="62"/><rect x="235" y="40" width="160" height="62"/><rect x="460" y="40" width="160" height="62"/><rect x="685" y="40" width="160" height="62"/><path d="M170 71H231" marker-end="url(#a)"/><path d="M395 71H456" marker-end="url(#a)"/><path d="M620 71H681" marker-end="url(#a)"/><path d="M540 40V16H315V36" marker-end="url(#a)"/></g>
+<g font-size="14" fill="currentColor" text-anchor="middle"><text x="90" y="67" font-weight="600">Change one</text><text x="90" y="86">gap, friction, step</text><text x="315" y="67" font-weight="600">Try the middle</text><text x="315" y="86">one insertion</text><text x="540" y="67" font-weight="600">In or stuck?</text><text x="540" y="86">halve the range</text><text x="765" y="67" font-weight="600">Limit</text><text x="765" y="86">one bar</text></g></svg></figure>
+<p>It works like guessing a number: try the middle, throw away the wrong half, and repeat. Seven tries are enough for each bar.</p></section>
+
+<section class="soft"><h2>What to be careful with</h2>
+<div class="err"><h3>The tilt limit depends on how hard the hand can push</h3><dl><dt>Saw</dt><dd>Near the bottom, the hand can reach only about 10 N, although we allow 20 N.</dd><dt>Effect</dt><dd>A stronger hand would allow a little more tilt. Compare the bars with each other, and don't use them as limits for another robot.</dd></dl></div>
+<div class="err"><h3>The laptop was slow</h3><dl><dt>Saw</dt><dd>The processor dropped to 800 MHz with 12 simulations at once.</dd><dt>Fix</dt><dd>Fewer runs at once, and each run stops as soon as the answer is clear. The cause is still open.</dd></dl></div></section>
+
+<section><h2>Run it yourself</h2><pre><code>cd drake-simulation
+./run.sh python src/step7_sweep.py 0             # then 1 and 2, 126 runs in total
+./run.sh python src/step7_plot.py                # draw the picture</code></pre>
+<details><summary>step7_sweep.py</summary><button data-c="k1">Copy</button><pre><code id="k1">@@SWEEP@@</code></pre></details></section>
+
+<section class="soft"><h2>Can you explain it?</h2><p>Answer aloud before opening each one.</p>
+<details><summary>Why change only one setting at a time?</summary><p>If two things change together, you can't tell which one made the difference.</p></details>
+<details><summary>Why does a small gap hurt tilt more than offset?</summary><p>The chamfer corrects most of the offset. It can't correct tilt. Only the gap leaves room for a tilted pin.</p></details>
+<details><summary>Why test the time step? It is not a real thing.</summary><p>To check the simulation itself. If the time step changed the answer, we could not trust it.</p></details>
+<h2 style="margin-top:40px">What is still simplified</h2><p>The hole is a slot, not round. One setting at a time does not show what happens when two change together. Nothing here has been compared with a real robot.</p>
+<h2 style="margin-top:40px">Sources</h2><ul><li><a href="https://www.wevolver.com/article/h7-tolerance-explained-iso-286-hole-tolerance-charts">H7 hole tolerances</a></li><li>Earlier steps: <a href="../step4/index.html">step 4</a>, <a href="../step5/index.html">step 5</a>, <a href="../step6/index.html">step 6</a></li></ul><p>Measured with Drake 1.60.0. Hand speed 10 mm/s, contact damping off.</p></section>
+<script>document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy'))</script></body></html>

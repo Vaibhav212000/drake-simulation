@@ -54,13 +54,13 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
 ./run.sh python src/insert.py hole --offset 2    # stuck: two checks fail on purpose
 ./run.sh python src/step4_plot.py                # draw the picture</code></pre>
 <p>Add <code>--hold</code> to watch it in 3D at http://localhost:7000.</p>
-<details><summary>insert.py</summary><button data-c="k1">Copy</button><pre><code id="k1">&quot;&quot;&quot;Steps 3 to 6: a soft hand pushes the peg onto a plate, or into a hole.
+<details><summary>insert.py</summary><button data-c="k1">Copy</button><pre><code id="k1">&quot;&quot;&quot;Steps 3 to 7: a soft hand pushes the peg onto a plate, or into a hole.
 
   ./run.sh python src/insert.py plate --hold
   ./run.sh python src/insert.py hole --offset 1 --hold      1 mm off-centre
   ./run.sh python src/insert.py hole --tilt 2 --hold        held 2 degrees tilted
   options: --contact point   --modulus 1e8 (softer steel)   --friction 0.3   --dt 0.00025 (time step, s)
-           --speed 2 (hand speed, mm/s)   --damping 0 (contact damping, s/m; Drake&#x27;s default if not given)
+           --gap 0.1 (free space on each side, mm)   --speed 2 (hand speed, mm/s)   --damping 0 (contact damping, s/m; Drake&#x27;s default if not given)
   --fast is for many runs: no viewer, no files, stops as soon as the answer is clear, prints one JSON line
   --save NAME (with --fast) also keeps the curve in results/NAME.csv
 
@@ -79,6 +79,7 @@ ap.add_argument(&quot;--offset&quot;, type=float, default=0.0)   # how far the h
 ap.add_argument(&quot;--tilt&quot;, type=float, default=0.0)     # how far the hand holds the peg tilted, degrees
 ap.add_argument(&quot;--friction&quot;, type=float, default=0.6); ap.add_argument(&quot;--dt&quot;, type=float, default=0.0005)
 ap.add_argument(&quot;--speed&quot;, type=float, default=15.0); ap.add_argument(&quot;--damping&quot;, type=float); ap.add_argument(&quot;--save&quot;)
+ap.add_argument(&quot;--gap&quot;, type=float, default=0.25)     # free space on each side of the peg, mm
 ap.add_argument(&quot;--fast&quot;, action=&quot;store_true&quot;)
 ap.add_argument(&quot;--depth&quot;, type=float, default=5.0)    # with --fast: this deep counts as &quot;in&quot;, mm
 ap.add_argument(&quot;--contact&quot;, choices=[&quot;hydroelastic&quot;, &quot;point&quot;], default=&quot;hydroelastic&quot;)
@@ -86,7 +87,7 @@ ap.add_argument(&quot;--modulus&quot;, default=&quot;1e11&quot;); ap.add_argumen
 args = ap.parse_args()
 
 R, HALF = 0.0100075, 0.05                 # peg radius and half length, m
-GAP, DEPTH = 0.00025, 0.025               # hole: free space on each side (our choice, a loose fit) and depth, m
+GAP, DEPTH = args.gap / 1000, 0.025               # hole: free space on each side (our choice, a loose fit) and depth, m
 PUSH, SPEED, START, DT = 5.0, args.speed / 1000, 0.006, args.dt   # N, m/s, m above the surface, s
 LIMIT = 20.0                              # with --fast: needing more push than this counts as stuck, N
 bottom = 0.0 if args.where == &quot;plate&quot; else -DEPTH    # height where the peg should stop
@@ -150,7 +151,7 @@ if args.fast:
     raise SystemExit
 meshcat.StopRecording(); meshcat.PublishRecording()
 
-name = f&quot;step3_plate_{args.contact}_{args.modulus}&quot; if args.where == &quot;plate&quot; else f&quot;step4_hole_{args.contact}_{args.offset:g}mm_{args.modulus}&quot; + (f&quot;_tilt{args.tilt:g}&quot; if args.tilt else &quot;&quot;)
+name = f&quot;step3_plate_{args.contact}_{args.modulus}&quot; if args.where == &quot;plate&quot; else f&quot;step4_hole_{args.contact}_{args.offset:g}mm_{args.modulus}&quot; + (f&quot;_tilt{args.tilt:g}&quot; if args.tilt else &quot;&quot;) + (f&quot;_gap{args.gap:g}&quot; if args.gap != 0.25 else &quot;&quot;)
 open(f&quot;/work/results/{name}.html&quot;, &quot;w&quot;).write(meshcat.StaticHtml())
 with open(f&quot;/work/results/{name}.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as fp:
     w = csv.writer(fp); w.writerow(&quot;time_s hand_mm tip_mm side_N up_N tip_x_mm tilt_deg&quot;.split()); w.writerows([[round(v, 6) for v in r] for r in rows])

@@ -86,20 +86,21 @@ def limit(case):                      # halve the range until the largest offset
         else: bad = middle
     return round((good + bad) / 2, 2)
 
-what = sys.argv[1]
-with ThreadPoolExecutor(WORKERS) as pool:
-    if what == &quot;offset&quot;:
-        result = list(pool.map(run, [dict(offset=i / 10) for i in range(21)]))
-        for r in result: print(f&quot;{r[&#x27;offset&#x27;]} mm  {&#x27;goes in&#x27; if r[&#x27;ok&#x27;] else &#x27;STUCK  &#x27;}  {r[&#x27;peak_N&#x27;]:.2f} N&quot;)
-    elif what == &quot;tilt&quot;:
-        result = list(pool.map(run, [dict(offset=i / 4, tilt=t, depth=24) for t in (0, 0.5, 1, 1.5, 2, 3) for i in range(-6, 7)]))
-        for t in sorted({r[&quot;tilt&quot;] for r in result}): print(f&quot;{t} deg  &quot; + &quot; &quot;.join(&quot;o&quot; if r[&quot;ok&quot;] else &quot;X&quot; for r in result if r[&quot;tilt&quot;] == t))
-    elif what == &quot;limits&quot;:
-        cases = [{}, dict(modulus=&quot;1e10&quot;), dict(modulus=&quot;1e12&quot;), dict(friction=0.3), dict(friction=0.1), dict(dt=0.00025), dict(contact=&quot;point&quot;)]
-        result = [dict(case=c, limit_mm=l) for c, l in zip(cases, pool.map(limit, cases))]
-        for r in result: print(r[&quot;case&quot;] or &quot;normal&quot;, &quot;limit&quot;, r[&quot;limit_mm&quot;], &quot;mm&quot;)
-    else: sys.exit(__doc__)
-json.dump(result, open(f&quot;/work/results/step5_{what}.json&quot;, &quot;w&quot;))
+if __name__ == &quot;__main__&quot;:
+    what = sys.argv[1]
+    with ThreadPoolExecutor(WORKERS) as pool:
+        if what == &quot;offset&quot;:
+            result = list(pool.map(run, [dict(offset=i / 10) for i in range(21)]))
+            for r in result: print(f&quot;{r[&#x27;offset&#x27;]} mm  {&#x27;goes in&#x27; if r[&#x27;ok&#x27;] else &#x27;STUCK  &#x27;}  {r[&#x27;peak_N&#x27;]:.2f} N&quot;)
+        elif what == &quot;tilt&quot;:
+            result = list(pool.map(run, [dict(offset=i / 4, tilt=t, depth=24) for t in (0, 0.5, 1, 1.5, 2, 3) for i in range(-6, 7)]))
+            for t in sorted({r[&quot;tilt&quot;] for r in result}): print(f&quot;{t} deg  &quot; + &quot; &quot;.join(&quot;o&quot; if r[&quot;ok&quot;] else &quot;X&quot; for r in result if r[&quot;tilt&quot;] == t))
+        elif what == &quot;limits&quot;:
+            cases = [{}, dict(modulus=&quot;1e10&quot;), dict(modulus=&quot;1e12&quot;), dict(friction=0.3), dict(friction=0.1), dict(dt=0.00025), dict(contact=&quot;point&quot;)]
+            result = [dict(case=c, limit_mm=l) for c, l in zip(cases, pool.map(limit, cases))]
+            for r in result: print(r[&quot;case&quot;] or &quot;normal&quot;, &quot;limit&quot;, r[&quot;limit_mm&quot;], &quot;mm&quot;)
+        else: sys.exit(__doc__)
+    json.dump(result, open(f&quot;/work/results/step5_{what}.json&quot;, &quot;w&quot;))
 </code></pre></details></section>
 
 <section><h2>Can you explain it?</h2><p>Answer aloud before opening each one.</p>

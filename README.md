@@ -2,7 +2,7 @@
 
 Will a pin still go into its hole if the robot is a little off? This project builds up to that question step by step in [Drake](https://drake.mit.edu), starting with the basics: can we trust the contact force in the simulation?
 
-**Status:** steps 1 to 6 are here. Next: which setting matters most?
+**Status:** steps 1 to 7 are here. Next: start from CAD files and give a pass or fail.
 
 ![Where the pin touches the plate: hydroelastic contact over the whole face, point contact at one spot](docs/step2/contact_compare.png)
 
@@ -92,6 +92,19 @@ This also explains the high force in step 4 (1 mm off):
 
 Not checked: how hard a jammed pin pushes back after both sides touch.
 
+## Step 7: what matters most
+
+Change one setting at a time and search again for the most offset and tilt that still go in.
+
+![Most tilt and most offset for each setting](docs/step7/what_matters.png)
+
+- **Gap:** matters most, but for tilt. With 0.02 mm instead of 0.25 mm, only 0.4° of tilt is possible instead of 1.7°.
+- **Friction:** less friction allows more tilt.
+- **Offset:** changes little, because the chamfer sets most of it.
+- **Time step:** almost no effect, so the result does not come from a simulation setting.
+
+The tilt limits depend on how hard this hand can push (about 10 N near the bottom), so compare the bars with each other.
+
 ## Run it
 
 You need Linux and Docker.
@@ -118,15 +131,17 @@ docker build -t drake-peg .
 ./run.sh python src/step5_plot.py                       # draw the step 5 chart
 ./run.sh python src/step6_runs.py                       # 12 slow runs
 ./run.sh python src/step6_theory.py                     # compare with theory and draw the chart
+./run.sh python src/step7_sweep.py 0                    # then 1 and 2: 126 runs in total
+./run.sh python src/step7_plot.py                       # draw the step 7 chart
 ```
 
-Steps 1 and 3 to 6 use hydroelastic contact unless you add `--contact point`. Those point contact runs report a failed check on purpose, because the force does not stay steady. The 2 mm run also fails two checks on purpose, because the pin gets stuck.
+Steps 1 and 3 to 7 use hydroelastic contact unless you add `--contact point`. Those point contact runs report a failed check on purpose, because the force does not stay steady. The 2 mm run also fails two checks on purpose, because the pin gets stuck.
 
 ## What is in here
 
 - `src/`: the simulations. `make_parts.py` calculates the pin's mass and shape from its real dimensions, and `hand.py` is the spring and damper.
 - `models/`: the generated pin and plate
-- `docs/step1`, `docs/step2`, `docs/step3`, `docs/step4`, `docs/step5`, `docs/step6`: a notebook page for each step, with diagrams and every mistake we made. Download and open `index.html` in a browser.
+- `docs/step1`, `docs/step2`, `docs/step3`, `docs/step4`, `docs/step5`, `docs/step6`, `docs/step7`: a notebook page for each step, with diagrams and every mistake we made. Download and open `index.html` in a browser.
 - `docs/*/attempts`: the failed attempts, kept on purpose
 
 ## Limits

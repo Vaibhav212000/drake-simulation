@@ -1,10 +1,10 @@
-"""Steps 3 to 6: a soft hand pushes the peg onto a plate, or into a hole.
+"""Steps 3 to 7: a soft hand pushes the peg onto a plate, or into a hole.
 
   ./run.sh python src/insert.py plate --hold
   ./run.sh python src/insert.py hole --offset 1 --hold      1 mm off-centre
   ./run.sh python src/insert.py hole --tilt 2 --hold        held 2 degrees tilted
   options: --contact point   --modulus 1e8 (softer steel)   --friction 0.3   --dt 0.00025 (time step, s)
-           --speed 2 (hand speed, mm/s)   --damping 0 (contact damping, s/m; Drake's default if not given)
+           --gap 0.1 (free space on each side, mm)   --speed 2 (hand speed, mm/s)   --damping 0 (contact damping, s/m; Drake's default if not given)
   --fast is for many runs: no viewer, no files, stops as soon as the answer is clear, prints one JSON line
   --save NAME (with --fast) also keeps the curve in results/NAME.csv
 
@@ -23,6 +23,7 @@ ap.add_argument("--offset", type=float, default=0.0)   # how far the hand is off
 ap.add_argument("--tilt", type=float, default=0.0)     # how far the hand holds the peg tilted, degrees
 ap.add_argument("--friction", type=float, default=0.6); ap.add_argument("--dt", type=float, default=0.0005)
 ap.add_argument("--speed", type=float, default=15.0); ap.add_argument("--damping", type=float); ap.add_argument("--save")
+ap.add_argument("--gap", type=float, default=0.25)     # free space on each side of the peg, mm
 ap.add_argument("--fast", action="store_true")
 ap.add_argument("--depth", type=float, default=5.0)    # with --fast: this deep counts as "in", mm
 ap.add_argument("--contact", choices=["hydroelastic", "point"], default="hydroelastic")
@@ -30,7 +31,7 @@ ap.add_argument("--modulus", default="1e11"); ap.add_argument("--hold", action="
 args = ap.parse_args()
 
 R, HALF = 0.0100075, 0.05                 # peg radius and half length, m
-GAP, DEPTH = 0.00025, 0.025               # hole: free space on each side (our choice, a loose fit) and depth, m
+GAP, DEPTH = args.gap / 1000, 0.025               # hole: free space on each side (our choice, a loose fit) and depth, m
 PUSH, SPEED, START, DT = 5.0, args.speed / 1000, 0.006, args.dt   # N, m/s, m above the surface, s
 LIMIT = 20.0                              # with --fast: needing more push than this counts as stuck, N
 bottom = 0.0 if args.where == "plate" else -DEPTH    # height where the peg should stop
@@ -94,7 +95,7 @@ if args.fast:
     raise SystemExit
 meshcat.StopRecording(); meshcat.PublishRecording()
 
-name = f"step3_plate_{args.contact}_{args.modulus}" if args.where == "plate" else f"step4_hole_{args.contact}_{args.offset:g}mm_{args.modulus}" + (f"_tilt{args.tilt:g}" if args.tilt else "")
+name = f"step3_plate_{args.contact}_{args.modulus}" if args.where == "plate" else f"step4_hole_{args.contact}_{args.offset:g}mm_{args.modulus}" + (f"_tilt{args.tilt:g}" if args.tilt else "") + (f"_gap{args.gap:g}" if args.gap != 0.25 else "")
 open(f"/work/results/{name}.html", "w").write(meshcat.StaticHtml())
 with open(f"/work/results/{name}.csv", "w", newline="") as fp:
     w = csv.writer(fp); w.writerow("time_s hand_mm tip_mm side_N up_N tip_x_mm tilt_deg".split()); w.writerows([[round(v, 6) for v in r] for r in rows])
