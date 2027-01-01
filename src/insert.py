@@ -1,42 +1,53 @@
-"""Steps 3 and 4: a soft hand pushes the peg onto a plate, or into a hole.
+"""Steps 3 to 5: a soft hand pushes the peg onto a plate, or into a hole.
 
   ./run.sh python src/insert.py plate --hold
   ./run.sh python src/insert.py hole --offset 1 --hold      1 mm off-centre
-  options: --contact point   --modulus 1e8 (softer steel)
+  ./run.sh python src/insert.py hole --tilt 2 --hold        held 2 degrees tilted
+  options: --contact point   --modulus 1e8 (softer steel)   --friction 0.3   --dt 0.00025 (time step, s)
+  --fast is for many runs: no viewer, no files, stops as soon as the answer is clear, prints one JSON line
 
 At the bottom, the peg should feel its weight plus the push: 2.415 + 5 = 7.415 N.
 """
-import argparse, csv
+import argparse, csv, json
 import numpy as np
 from pydrake.all import (AddContactMaterial, AddMultibodyPlant, AddRigidHydroelasticProperties, Box, CoulombFriction, DiagramBuilder,
-                         MeshcatVisualizer, MultibodyPlantConfig, Parser, ProximityProperties, RigidTransform, Simulator, StartMeshcat)
+                         MeshcatVisualizer, MultibodyPlantConfig, Parser, ProximityProperties, RigidTransform, RotationMatrix,
+                         Simulator, StartMeshcat)
 from hand import K, add_hand
 
 ap = argparse.ArgumentParser()
 ap.add_argument("where", choices=["plate", "hole"])
 ap.add_argument("--offset", type=float, default=0.0)   # how far the hand is off-centre, mm
+ap.add_argument("--tilt", type=float, default=0.0)     # how far the hand holds the peg tilted, degrees
+ap.add_argument("--friction", type=float, default=0.6); ap.add_argument("--dt", type=float, default=0.0005)
+ap.add_argument("--fast", action="store_true")
+ap.add_argument("--depth", type=float, default=5.0)    # with --fast: this deep counts as "in", mm
 ap.add_argument("--contact", choices=["hydroelastic", "point"], default="hydroelastic")
 ap.add_argument("--modulus", default="1e11"); ap.add_argument("--hold", action="store_true")
 args = ap.parse_args()
 
 R, HALF = 0.0100075, 0.05                 # peg radius and half length, m
 GAP, DEPTH = 0.00025, 0.025               # hole: free space on each side (our choice, a loose fit) and depth, m
-PUSH, SPEED, START, DT = 5.0, 0.015, 0.006, 0.0005   # N, m/s, m above the surface, s
+PUSH, SPEED, START, DT = 5.0, 0.015, 0.006, args.dt   # N, m/s, m above the surface, s
+LIMIT = 20.0                              # with --fast: needing more push than this counts as stuck, N
 bottom = 0.0 if args.where == "plate" else -DEPTH    # height where the peg should stop
 low = HALF + bottom - PUSH / K[2]         # the hand stops 2.5 mm below that, so the stretched spring pushes with PUSH
 T = (HALF + START - low) / SPEED + 1.0    # time to get there, plus 1 s of rest
 off = args.offset / 1000
-target = lambda t: np.array([off, 0, max(HALF + START - SPEED * t, low)])
+tilt = np.radians(args.tilt); lean = HALF * np.array([np.sin(tilt), 0, np.cos(tilt) - 1])   # so the TIP stays at the offset when tilted
+target = lambda t: np.array([off, 0, max(HALF + START - SPEED * t, low)]) + lean
 
-meshcat = StartMeshcat()
+meshcat = None if args.fast else StartMeshcat()
 builder = DiagramBuilder()
 plant, scene_graph = AddMultibodyPlant(MultibodyPlantConfig(time_step=DT, contact_model=args.contact), builder)
 sdf = open("/work/models/peg.sdf").read().replace("<uri>peg.obj", "<uri>file:///work/models/peg.obj")
-assert "modulus>1e8<" in sdf
+assert "modulus>1e8<" in sdf and "static>0.6<" in sdf and "dynamic>0.42<" in sdf
+MU = (args.friction, 0.7 * args.friction)     # static and sliding friction
+sdf = sdf.replace("static>0.6<", f"static>{MU[0]}<").replace("dynamic>0.42<", f"dynamic>{MU[1]}<")
 Parser(builder).AddModelsFromString(sdf.replace("modulus>1e8<", f"modulus>{args.modulus}<"), "sdf")
 
 def block(name, size, centre):            # a fixed steel block
-    p = ProximityProperties(); AddContactMaterial(None, None, CoulombFriction(0.6, 0.42), p); AddRigidHydroelasticProperties(p)
+    p = ProximityProperties(); AddContactMaterial(None, None, CoulombFriction(*MU), p); AddRigidHydroelasticProperties(p)
     plant.RegisterCollisionGeometry(plant.world_body(), RigidTransform(centre), Box(*size), name, p)
     plant.RegisterVisualGeometry(plant.world_body(), RigidTransform(centre), Box(*size), name + "_look", [0.5, 0.6, 0.7, 0.45])
 
@@ -49,16 +60,17 @@ else:                                     # seen from the front: wall, gap, wall
     block("floor", [2 * (R + GAP + w), 0.06, 0.01], [0, 0, -DEPTH - 0.005])
 plant.Finalize()
 peg = plant.GetBodyByName("peg_link")
-add_hand(builder, plant, peg, target)
-MeshcatVisualizer.AddToBuilder(builder, scene_graph, meshcat)
+add_hand(builder, plant, peg, target, tilt)
+if meshcat: MeshcatVisualizer.AddToBuilder(builder, scene_graph, meshcat)
 diagram = builder.Build(); simulator = Simulator(diagram)
 context = plant.GetMyMutableContextFromRoot(simulator.get_mutable_context())
 weight = peg.get_mass(context) * 9.81
-plant.SetFreeBodyPose(context, peg, RigidTransform(target(0) - [0, 0, weight / K[2]]))   # already hanging on the spring
+plant.SetFreeBodyPose(context, peg, RigidTransform(RotationMatrix.MakeYRotation(tilt), target(0) - [0, 0, weight / K[2]]))   # already hanging on the spring
 
-meshcat.SetCameraPose([0.03, -0.2, 0.06], [0, 0, 0.015]); meshcat.SetProperty("/Grid", "visible", False); meshcat.SetProperty("/Axes", "visible", False)
+if meshcat:
+    meshcat.SetCameraPose([0.03, -0.2, 0.06], [0, 0, 0.015]); meshcat.SetProperty("/Grid", "visible", False); meshcat.SetProperty("/Axes", "visible", False)
+    meshcat.StartRecording()
 port = plant.get_contact_results_output_port(); rows = []
-meshcat.StartRecording()
 for k in range(1, int(T / DT) + 1):
     simulator.AdvanceTo(k * DT); res = port.Eval(context); f = np.zeros(3)      # total force on the peg from the steel
     for i in range(res.num_hydroelastic_contacts()):
@@ -69,9 +81,14 @@ for k in range(1, int(T / DT) + 1):
         c = res.point_pair_contact_info(i); f += c.contact_force() * (1 if c.bodyB_index() == peg.index() else -1)
     X = plant.EvalBodyPoseInWorld(context, peg); m = X.rotation().matrix(); tip = X.multiply([0, 0, -HALF])
     rows.append([k * DT, target(k * DT)[2] * 1e3 - 50, tip[2] * 1e3, f[0], f[2], tip[0] * 1e3, np.degrees(np.arctan2(m[0, 2], m[2, 2]))])
+    if args.fast and (tip[2] < -args.depth / 1000 or (f[2] > LIMIT and k * DT > 0.5)): break       # deep enough, or pushed too hard
+if args.fast:
+    A = np.array(rows); hit = A[:, 4] > 0; B = A[A[:, 0] > A[np.argmax(hit), 0] + 0.02] if hit.any() else A    # leave out the first-touch spike
+    print("JSON" + json.dumps(dict(offset=args.offset, tilt=args.tilt, ok=bool(A[-1, 2] < -args.depth), tip_mm=round(A[-1, 2], 3), peak_N=round(B[:, 4].max(), 3))))
+    raise SystemExit
 meshcat.StopRecording(); meshcat.PublishRecording()
 
-name = f"step3_plate_{args.contact}_{args.modulus}" if args.where == "plate" else f"step4_hole_{args.contact}_{args.offset:g}mm_{args.modulus}"
+name = f"step3_plate_{args.contact}_{args.modulus}" if args.where == "plate" else f"step4_hole_{args.contact}_{args.offset:g}mm_{args.modulus}" + (f"_tilt{args.tilt:g}" if args.tilt else "")
 open(f"/work/results/{name}.html", "w").write(meshcat.StaticHtml())
 with open(f"/work/results/{name}.csv", "w", newline="") as fp:
     w = csv.writer(fp); w.writerow("time_s hand_mm tip_mm side_N up_N tip_x_mm tilt_deg".split()); w.writerows([[round(v, 6) for v in r] for r in rows])

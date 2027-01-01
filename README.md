@@ -2,7 +2,7 @@
 
 Will a pin still go into its hole if the robot is a little off? This project builds up to that question step by step in [Drake](https://drake.mit.edu), starting with the basics: can we trust the contact force in the simulation?
 
-**Status:** steps 1 to 4 are here. Next: how much error is allowed exactly, and does it agree with theory?
+**Status:** steps 1 to 5 are here. Next: does it agree with theory?
 
 ![Where the pin touches the plate: hydroelastic contact over the whole face, point contact at one spot](docs/step2/contact_compare.png)
 
@@ -59,7 +59,20 @@ The soft hand pushes the pin into a hole, 25 mm deep with 0.25 mm free on each s
 
 The chamfer (0.94 mm) plus the gap (0.25 mm) can correct about 1.19 mm, so 1 mm works and 2 mm doesn't. The force shows it: if it climbs right at the entrance, the pin is sitting on the edge.
 
-The small bump at 1 mm off (1.55 N) is too high. Theory gives about 0.56 N, and Drake's default contact damping causes the difference.
+The small bump at 1 mm off (1.55 N) is too high. Theory gives about 0.56 N. The fast hand and Drake's default contact damping cause the difference.
+
+## Step 5: how much error is allowed
+
+Many insertions, each with a different offset or tilt. A pin is stuck if it needs more than 20 N, or if it stops before the bottom.
+
+![Push needed at each offset, and a map of offset and tilt](docs/step5/limits.png)
+
+- **Offset:** up to 1.2 mm the pin needs less than 2 N. At 1.4 mm it is stuck. Geometry says 1.19 mm.
+- **Tilt:** up to 1.5° goes in, if the tip is no more than 1 mm off. At 2° it jams at about 22 mm of the 25 mm.
+
+The depth tells a robot what to fix. If the force climbs at the entrance, move sideways. If it climbs deep inside, straighten the pin.
+
+The exact limit in the simulation is 1.32 mm, a little too kind. Harder contact brings it down to 1.24 mm, because a soft pin squeezes past the edge.
 
 ## Run it
 
@@ -81,15 +94,19 @@ docker build -t drake-peg .
 ./run.sh python src/insert.py hole --offset 2           # 2 mm off, gets stuck
 ./run.sh python src/step3_plot.py                       # draw the step 3 chart
 ./run.sh python src/step4_plot.py                       # draw the step 4 chart
+./run.sh python src/step5_sweep.py offset               # 21 runs, straight pin
+./run.sh python src/step5_sweep.py tilt                 # 78 runs, offset and tilt
+./run.sh python src/step5_sweep.py limits               # search for the exact limit
+./run.sh python src/step5_plot.py                       # draw the step 5 chart
 ```
 
-Steps 1, 3 and 4 use hydroelastic contact unless you add `--contact point`. Those point contact runs report a failed check on purpose, because the force does not stay steady. The 2 mm run also fails two checks on purpose, because the pin gets stuck.
+Steps 1 and 3 to 5 use hydroelastic contact unless you add `--contact point`. Those point contact runs report a failed check on purpose, because the force does not stay steady. The 2 mm run also fails two checks on purpose, because the pin gets stuck.
 
 ## What is in here
 
 - `src/`: the simulations. `make_parts.py` calculates the pin's mass and shape from its real dimensions, and `hand.py` is the spring and damper.
 - `models/`: the generated pin and plate
-- `docs/step1`, `docs/step2`, `docs/step3`, `docs/step4`: a notebook page for each step, with diagrams and every mistake we made. Download and open `index.html` in a browser.
+- `docs/step1`, `docs/step2`, `docs/step3`, `docs/step4`, `docs/step5`: a notebook page for each step, with diagrams and every mistake we made. Download and open `index.html` in a browser.
 - `docs/*/attempts`: the failed attempts, kept on purpose
 
 ## Limits
