@@ -2,7 +2,7 @@
 
 Will a pin still go into its hole if the robot is a little off? This project builds up to that question step by step in [Drake](https://drake.mit.edu), starting with the basics: can we trust the contact force in the simulation?
 
-**Status:** steps 1 to 7 are here. Next: start from CAD files and give a pass or fail.
+**Status:** all 8 steps are here.
 
 ![Where the pin touches the plate: hydroelastic contact over the whole face, point contact at one spot](docs/step2/contact_compare.png)
 
@@ -105,6 +105,20 @@ Change one setting at a time and search again for the most offset and tilt that 
 
 The tilt limits depend on how hard this hand can push (about 10 N near the bottom), so compare the bars with each other.
 
+## Step 8: CAD files in, pass or fail out
+
+The program reads a pin and a board from CAD files (STEP), finds the hole that fits, and tests eight insertions with a robot that is up to 1 mm and 1° off. The parts are from a [NIST](https://www.nist.gov/node/1632881) practice task board. This time the hole is round.
+
+![Reports: the 16 mm pin passes all eight tests, the 8 mm pin fails six](docs/step8/reports.png)
+
+| | 16 mm pin | 8 mm pin |
+|---|---|---|
+| Result | **PASS**, 8 of 8 | **FAIL**, 2 of 8 |
+| Goes in up to, simulation | 1.79 mm | 0.91 mm |
+| Goes in up to, chamfer + gap | 1.70 mm | 0.86 mm |
+
+The small pin fails because its chamfer is only 0.8 mm wide. The report says what to change: place it within 0.8 mm, or use a wider chamfer.
+
 ## Run it
 
 You need Linux and Docker.
@@ -133,7 +147,13 @@ docker build -t drake-peg .
 ./run.sh python src/step6_theory.py                     # compare with theory and draw the chart
 ./run.sh python src/step7_sweep.py 0                    # then 1 and 2: 126 runs in total
 ./run.sh python src/step7_plot.py                       # draw the step 7 chart
+curl -o results/nist.zip https://www.nist.gov/system/files/documents/2020/08/24/STEP_Files.zip
+./run.sh python src/unpack_nist_parts.py                # check and unpack three CAD files
+./run.sh python src/assemble.py cad/nist/RGOCG16-50_16mm.STEP cad/nist/IROS2020_Practice_Base.STEP nist16
+./run.sh python src/assemble.py cad/nist/RGOCG8-50_8mm.STEP cad/nist/IROS2020_Practice_Base.STEP nist8
 ```
+
+The two step 8 runs took about 15 minutes each on a slow laptop. Their reports are `results/nist16/report.html` and `results/nist8/report.html`. The CAD files are not in this repository, because I found no licence for them.
 
 Steps 1 and 3 to 7 use hydroelastic contact unless you add `--contact point`. Those point contact runs report a failed check on purpose, because the force does not stay steady. The 2 mm run also fails two checks on purpose, because the pin gets stuck.
 
@@ -141,11 +161,11 @@ Steps 1 and 3 to 7 use hydroelastic contact unless you add `--contact point`. Th
 
 - `src/`: the simulations. `make_parts.py` calculates the pin's mass and shape from its real dimensions, and `hand.py` is the spring and damper.
 - `models/`: the generated pin and plate
-- `docs/step1`, `docs/step2`, `docs/step3`, `docs/step4`, `docs/step5`, `docs/step6`, `docs/step7`: a notebook page for each step, with diagrams and every mistake we made. Download and open `index.html` in a browser.
+- `docs/step1`, `docs/step2`, `docs/step3`, `docs/step4`, `docs/step5`, `docs/step6`, `docs/step7`, `docs/step8`: a notebook page for each step, with diagrams and every mistake we made. Download and open `index.html` in a browser.
 - `docs/*/attempts`: the failed attempts, kept on purpose
 
 ## Limits
 
-Simulation only. Nothing here has been compared with a real robot. Friction (0.6 static, 0.42 sliding) is a typical value for dry steel, not a measurement. The hand is an ideal spring and damper, not a robot arm. The hole is a slot (two walls and a floor), not round.
+Simulation only. Nothing here has been compared with a real robot. Friction (0.6 static, 0.42 sliding) is a typical value for dry steel, not a measurement. The hand is an ideal spring and damper, not a robot arm. In steps 4 to 7 the hole is a slot (two walls and a floor), not round. Step 8 assumes steel parts and a 0.3 kg gripper.
 
 Built with the help of an AI assistant (Claude Code).
