@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Does it agree with theory?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--red:light-dark(#c1121f,#e8505b);--blue:light-dark(#1566b0,#3b8fd6);--soft:light-dark(#eef3f8,#19202a);--line:light-dark(#c9d2dc,#38424f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1100px;margin-inline:auto!important}section>button,header>button{display:block;margin-inline:0!important}
+.soft{background:var(--soft)}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin-block:0 14px}h2{font-size:clamp(25px,3vw,33px);line-height:1.15;margin-block:0 12px}h3{font-size:20px;margin:0 0 8px}
+p,li{max-width:68ch}section>p,header>p{max-width:1100px;padding-right:max(0px,calc(100% - 68ch))}
+figure{margin:22px 0 0}figcaption{font-size:15px;margin-top:8px}svg{display:block;max-width:100%;height:auto;font-family:Literata,Georgia,serif}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.r{color:var(--red)}.b{color:var(--blue)}.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}button{font:600 15px Literata,serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:none;color:inherit;cursor:pointer;border-radius:4px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll,pre{overflow-x:auto}.wide svg{min-width:640px;width:100%}
+pre{background:var(--soft);padding:16px;font:14px/1.5 "JetBrains Mono",monospace;margin-block:12px}.soft pre{background:var(--bg)}code{font-family:"JetBrains Mono",monospace;font-size:.86em;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}
+.err{border-top:1.5px solid var(--ink);padding-block:22px}dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 16px;margin:0}dt{font-weight:600}dd{margin:0;max-width:70ch}
+a{color:var(--blue)}details{margin-block:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
+.key{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 0}.key i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:28px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative}.chart svg{width:100%;touch-action:pan-y}.tip{position:absolute;top:8px;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 10px;font-size:14px;line-height:1.4;white-space:nowrap;display:none}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px 0;text-align:right}td:first-child,th:first-child{text-align:left}img{max-width:100%}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}.fig{background:#fff;border-radius:6px;padding:10px;margin:18px 0}.fig img{display:block;width:100%}
+</style></head><body>
+<header><h1>The simulation agrees with hand calculation to within @@WORST@@%</h1>
+<p>Step 6 of the Drake peg-in-hole project. A simulation can look right and still be wrong. So we calculated two things by hand, the push needed to slide into the hole and the depth where a tilted pin jams, and compared them with slow, careful runs.</p>
+<div class="fig"><img alt="Left: push needed while the chamfer slides, theory and simulation side by side for five cases. Right: depth where a tilted pin jams, simulation points on the theory curve" src="@@IMG@@"></div>
+<p>µ is the sliding friction. Left: more offset or more friction needs more push. Right: more tilt jams earlier.</p></header>
+
+<section class="soft"><h2>The two calculations</h2><div class="pair">
+<figure><svg viewBox="0 0 360 240" role="img" aria-label="Chamfer of the pin on the corner of the hole, pushed to the side and up"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs><path d="M220 130H350V230H220z" fill="var(--blue)" opacity=".55"/><path d="M60 20H240V90L206 190H60z" fill="var(--red)" opacity=".85"/><g stroke="currentColor" stroke-width="2.5" fill="none"><path d="M222 128H130" marker-end="url(#a)"/><path d="M222 128V60" marker-end="url(#a)"/></g><g font-size="15" fill="currentColor"><text x="124" y="122" text-anchor="end">side</text><text x="250" y="60">up</text><text x="290" y="185" text-anchor="middle">hole</text><text x="84" y="44">pin</text></g></svg>
+<figcaption><b>1. Sliding in.</b> The corner pushes the chamfer sideways and up. The hand's springs say how much side force is needed to move the pin over. The chamfer angle (15°) and the friction say how much up-force comes with it.</figcaption></figure>
+<figure><svg viewBox="0 0 360 240" role="img" aria-label="Tilted pin touching both walls of the hole"><g fill="var(--blue)" opacity=".55"><path d="M40 80H130V230H40zM230 80H320V230H230z"/></g><g transform="translate(169 196) rotate(9)"><path d="M-36 0H36L42 -18V-180H-42V-18z" fill="var(--red)" opacity=".85"/></g><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="231" cy="84" r="11"/><circle cx="131" cy="172" r="11"/></g></svg>
+<figcaption><b>2. Jamming.</b> A tilted pin needs more width than a straight one. At some depth it touches both walls (circles). This is pure geometry: pin width, hole width and tilt.</figcaption></figure></div>
+<details><summary>Show the formulas</summary>
+<pre><code>up / side   = (tan 15° + µ) / (1 - µ · tan 15°)
+side force  = (offset - gap) / (1/K + L · (L - R · up/side) / KR)
+push        = side force · up/side
+
+jam depth   = (u + C) · cos(tilt) - R · sin(tilt)
+        u   = (D - d · cos(tilt)) / sin(tilt)</code></pre>
+<p>K = 1000 N/m and KR = 50 N m/rad are the hand's springs, sideways and against tilting. L = 46.5 mm is the distance from the middle of the pin to the chamfer, C = 3.5 mm the chamfer length, R = 10.0075 mm the pin radius, d the pin width and D the hole width.</p></details></section>
+
+<section><h2>Why step 4 showed too much force</h2><p>In step 4, the push at 1 mm off was almost 3 times the theory. We changed the hand speed and the contact damping one at a time:</p>
+<div class="scroll"><table><tr><th>1 mm off</th><th>Highest push</th></tr>@@ROWS@@</table></div>
+<p>Both matter. Slowing the hand down helps most, and switching the damping off helps too. Contact damping adds force when parts move, so a slow hand also makes it smaller. With both changes, the simulation agrees with the theory.</p></section>
+
+<section class="soft"><h2>How it is built</h2><figure class="scroll wide"><svg viewBox="0 0 860 150" role="img" aria-label="Slow runs and hand-written formulas both feed the comparison, which makes a chart and a check"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="10" y="10" width="210" height="54"/><rect x="10" y="86" width="210" height="54"/><rect x="330" y="46" width="200" height="58"/><rect x="640" y="46" width="200" height="58"/><path d="M220 37L326 66" marker-end="url(#a)"/><path d="M220 113L326 84" marker-end="url(#a)"/><path d="M530 75H636" marker-end="url(#a)"/></g>
+<g font-size="14" fill="currentColor" text-anchor="middle"><text x="115" y="33" font-weight="600">12 runs</text><text x="115" y="51">step6_runs.py</text><text x="115" y="109" font-weight="600">Formulas</text><text x="115" y="127">geometry, friction, springs</text><text x="430" y="71" font-weight="600">Compare</text><text x="430" y="90">step6_theory.py</text><text x="740" y="71" font-weight="600">Chart and check</text><text x="740" y="90">within 6%?</text></g></svg></figure></section>
+
+<section><h2>What went wrong, and how it was solved</h2>
+<div class="err"><h3>The chamfer force was almost 3 times too high</h3><dl><dt>Saw</dt><dd>@@FAST@@ N at 1 mm off, where theory says @@T1@@ N.</dd><dt>Tested</dt><dd>Hand speed and contact damping, one at a time, see the table above.</dd><dt>Cause</dt><dd>The hand was fast and Drake's default contact damping was on. Drake's developers describe a related "gliding" error that grows with damping.</dd><dt>Fix</dt><dd>Damping off and a slow hand. The force dropped to @@S1@@ N.</dd><dt>Effect</dt><dd>The small sliding forces in steps 4 and 5 are too high. The force at rest in step 4 is not affected.</dd></dl></div></section>
+
+<section class="soft"><h2>Run it yourself</h2><pre><code>cd drake-simulation
+./run.sh python src/step6_runs.py                # 12 slow runs, takes a few minutes
+./run.sh python src/step6_theory.py              # compare and draw</code></pre>
+<details><summary>step6_theory.py</summary><button data-c="k1">Copy</button><pre><code id="k1">@@THEORY@@</code></pre></details></section>
+
+<section><h2>Can you explain it?</h2><p>Answer aloud before opening each one.</p>
+<details><summary>Why compare with theory at all?</summary><p>If two different ways give the same number, a mistake is much less likely. Here it also uncovered a real error: the force in step 4 was too high.</p></details>
+<details><summary>Why does a pin with more tilt jam earlier?</summary><p>A tilted pin takes up more width, and the deeper it goes, the more of the gap it uses. With more tilt, the gap is used up sooner.</p></details>
+<details><summary>Why move the hand slowly?</summary><p>The formulas assume the pin is almost standing still. Fast motion adds extra forces that the formulas leave out.</p></details>
+<h2 style="margin-top:40px">What is not checked</h2><p>How hard a jammed pin pushes back after both sides touch. The theory is also simple: a slot instead of a round hole, and dry sliding friction. Agreeing with theory is not the same as agreeing with a real robot.</p>
+<h2 style="margin-top:40px">Sources</h2><ul><li><a href="https://ocw.iti.hr/courses/mechanical-engineering/2-875-mechanical-assembly-and-its-role-in-product-development-fall-2004/lecture-notes/cls3_rgd_prt_mn4.pdf">Whitney, Rigid Part Mating</a>, MIT 2.875 slides: the phases and the tilt rule. We could not get his 1982 paper. The force formulas are our own.</li><li><a href="https://arxiv.org/abs/2312.03908">Irrotational Contact Fields</a>: the gliding error and damping</li><li>Earlier steps: <a href="../step3/index.html">step 3</a>, <a href="../step4/index.html">step 4</a>, <a href="../step5/index.html">step 5</a></li></ul><p>Measured with Drake 1.60.0. Time step 0.2 ms for the sliding cases, 0.5 ms for the others.</p></section>
+<script>document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy'))</script></body></html>

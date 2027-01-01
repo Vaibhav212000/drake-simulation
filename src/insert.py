@@ -1,10 +1,12 @@
-"""Steps 3 to 5: a soft hand pushes the peg onto a plate, or into a hole.
+"""Steps 3 to 6: a soft hand pushes the peg onto a plate, or into a hole.
 
   ./run.sh python src/insert.py plate --hold
   ./run.sh python src/insert.py hole --offset 1 --hold      1 mm off-centre
   ./run.sh python src/insert.py hole --tilt 2 --hold        held 2 degrees tilted
   options: --contact point   --modulus 1e8 (softer steel)   --friction 0.3   --dt 0.00025 (time step, s)
+           --speed 2 (hand speed, mm/s)   --damping 0 (contact damping, s/m; Drake's default if not given)
   --fast is for many runs: no viewer, no files, stops as soon as the answer is clear, prints one JSON line
+  --save NAME (with --fast) also keeps the curve in results/NAME.csv
 
 At the bottom, the peg should feel its weight plus the push: 2.415 + 5 = 7.415 N.
 """
@@ -20,6 +22,7 @@ ap.add_argument("where", choices=["plate", "hole"])
 ap.add_argument("--offset", type=float, default=0.0)   # how far the hand is off-centre, mm
 ap.add_argument("--tilt", type=float, default=0.0)     # how far the hand holds the peg tilted, degrees
 ap.add_argument("--friction", type=float, default=0.6); ap.add_argument("--dt", type=float, default=0.0005)
+ap.add_argument("--speed", type=float, default=15.0); ap.add_argument("--damping", type=float); ap.add_argument("--save")
 ap.add_argument("--fast", action="store_true")
 ap.add_argument("--depth", type=float, default=5.0)    # with --fast: this deep counts as "in", mm
 ap.add_argument("--contact", choices=["hydroelastic", "point"], default="hydroelastic")
@@ -28,7 +31,7 @@ args = ap.parse_args()
 
 R, HALF = 0.0100075, 0.05                 # peg radius and half length, m
 GAP, DEPTH = 0.00025, 0.025               # hole: free space on each side (our choice, a loose fit) and depth, m
-PUSH, SPEED, START, DT = 5.0, 0.015, 0.006, args.dt   # N, m/s, m above the surface, s
+PUSH, SPEED, START, DT = 5.0, args.speed / 1000, 0.006, args.dt   # N, m/s, m above the surface, s
 LIMIT = 20.0                              # with --fast: needing more push than this counts as stuck, N
 bottom = 0.0 if args.where == "plate" else -DEPTH    # height where the peg should stop
 low = HALF + bottom - PUSH / K[2]         # the hand stops 2.5 mm below that, so the stretched spring pushes with PUSH
@@ -42,12 +45,14 @@ builder = DiagramBuilder()
 plant, scene_graph = AddMultibodyPlant(MultibodyPlantConfig(time_step=DT, contact_model=args.contact), builder)
 sdf = open("/work/models/peg.sdf").read().replace("<uri>peg.obj", "<uri>file:///work/models/peg.obj")
 assert "modulus>1e8<" in sdf and "static>0.6<" in sdf and "dynamic>0.42<" in sdf
+if args.damping is not None:
+    sdf = sdf.replace("<drake:mu_static>", f"<drake:hunt_crossley_dissipation>{args.damping}</drake:hunt_crossley_dissipation><drake:mu_static>")
 MU = (args.friction, 0.7 * args.friction)     # static and sliding friction
 sdf = sdf.replace("static>0.6<", f"static>{MU[0]}<").replace("dynamic>0.42<", f"dynamic>{MU[1]}<")
 Parser(builder).AddModelsFromString(sdf.replace("modulus>1e8<", f"modulus>{args.modulus}<"), "sdf")
 
 def block(name, size, centre):            # a fixed steel block
-    p = ProximityProperties(); AddContactMaterial(None, None, CoulombFriction(*MU), p); AddRigidHydroelasticProperties(p)
+    p = ProximityProperties(); AddContactMaterial(args.damping, None, CoulombFriction(*MU), p); AddRigidHydroelasticProperties(p)
     plant.RegisterCollisionGeometry(plant.world_body(), RigidTransform(centre), Box(*size), name, p)
     plant.RegisterVisualGeometry(plant.world_body(), RigidTransform(centre), Box(*size), name + "_look", [0.5, 0.6, 0.7, 0.45])
 
@@ -84,6 +89,7 @@ for k in range(1, int(T / DT) + 1):
     if args.fast and (tip[2] < -args.depth / 1000 or (f[2] > LIMIT and k * DT > 0.5)): break       # deep enough, or pushed too hard
 if args.fast:
     A = np.array(rows); hit = A[:, 4] > 0; B = A[A[:, 0] > A[np.argmax(hit), 0] + 0.02] if hit.any() else A    # leave out the first-touch spike
+    if args.save: np.savetxt(f"/work/results/{args.save}.csv", A, delimiter=",", fmt="%.6f", header="time_s,hand_mm,tip_mm,side_N,up_N,tip_x_mm,tilt_deg", comments="")
     print("JSON" + json.dumps(dict(offset=args.offset, tilt=args.tilt, ok=bool(A[-1, 2] < -args.depth), tip_mm=round(A[-1, 2], 3), peak_N=round(B[:, 4].max(), 3))))
     raise SystemExit
 meshcat.StopRecording(); meshcat.PublishRecording()
